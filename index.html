@@ -4,6 +4,2081 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Band Note Identification Challenge</title>
+
+  <!-- LOCAL OFFLINE VEXFLOW LIBRARY LINK -->
+  <script id="vexflow-library" src="vexflow.js"></script>
+
+  <style>
+    /* COMPREHENSIVE EMBEDDED UTILITY STYLES (100% OFFLINE) */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f0f9ff;
+      color: #1e293b;
+      min-height: 100vh;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .app-card {
+      max-width: 48rem;
+      width: 100%;
+      background-color: #ffffff;
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      border: 4px solid #bae6fd;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .app-header {
+      background: linear-gradient(to right, #38bdf8, #3b82f6, #6366f1);
+      padding: 1.5rem;
+      color: #ffffff;
+      text-align: center;
+    }
+    .app-header h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+    }
+    .app-header p {
+      color: #e0f2fe;
+      margin-top: 0.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    main {
+      padding: 1.5rem;
+    }
+    .space-y-4 > * + * {
+      margin-top: 1rem;
+    }
+    .space-y-5 > * + * {
+      margin-top: 1.25rem;
+    }
+    .flex {
+      display: flex;
+    }
+    .items-center {
+      align-items: center;
+    }
+    .flex-wrap {
+      flex-wrap: wrap;
+    }
+    .gap-2 {
+      gap: 0.5rem;
+    }
+    .gap-3 {
+      gap: 0.75rem;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* Setup Screen */
+    .setup-box {
+      background-color: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: 1rem;
+      padding: 1.25rem;
+    }
+    .setup-label {
+      display: block;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #0c4a6e;
+      margin-bottom: 0.5rem;
+    }
+    .input-email,
+    .select-inst {
+      font-size: 1.125rem;
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      border: 2px solid #7dd3fc;
+      background-color: #ffffff;
+      width: 100%;
+    }
+    .input-email {
+      outline: none;
+    }
+    .select-inst {
+      font-weight: 600;
+    }
+    .validation-msg {
+      color: #b45309;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 0.375rem;
+    }
+    .btn-domain {
+      padding: 0 1rem;
+      background-color: #bae6fd;
+      color: #0c4a6e;
+      font-weight: 700;
+      border-radius: 0.75rem;
+      white-space: nowrap;
+      font-size: 0.875rem;
+      border: 1px solid #7dd3fc;
+      cursor: pointer;
+    }
+    .grid-levels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .grid-levels {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .btn-level {
+      padding: 0.75rem;
+      border-radius: 1rem;
+      font-weight: 700;
+      font-size: 1rem;
+      border: 4px solid;
+      cursor: pointer;
+    }
+    .btn-lvl-active {
+      border-color: #3b82f6;
+      background-color: #dbeafe;
+      color: #1e3a8a;
+    }
+    .btn-lvl-unlocked {
+      border-color: #4ade80;
+      background-color: #f0fdf4;
+      color: #166534;
+    }
+    .btn-lvl-locked {
+      border-color: #cbd5e1;
+      background-color: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .level-desc {
+      font-size: 0.875rem;
+      color: #475569;
+      background-color: #ffffff;
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid #bae6fd;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 1rem 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-radius: 1rem;
+      border: none;
+      transition: all 0.15s ease-in-out;
+    }
+    .btn-primary-enabled {
+      background-color: #22c55e;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 10px 15px -3px rgba(34, 197, 94, 0.3);
+    }
+    .btn-primary-disabled {
+      background-color: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    /* Quiz Status & Progress */
+    .grid-status {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      background-color: #f1f5f9;
+      padding: 0.75rem;
+      border-radius: 1rem;
+      border: 2px solid #e2e8f0;
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .grid-status {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .status-card {
+      background-color: #ffffff;
+      padding: 0.5rem;
+      border-radius: 0.75rem;
+      border: 1px solid #e2e8f0;
+    }
+    .status-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      display: block;
+    }
+    .status-value {
+      font-size: 1.125rem;
+      font-weight: 700;
+      display: block;
+    }
+    .status-value-inst { color: #334155; }
+    .status-value-question { color: #2563eb; }
+    .status-value-score { color: #16a34a; }
+    .status-value-level { color: #4f46e5; }
+
+    .progress-bar-bg {
+      width: 100%;
+      background-color: #e2e8f0;
+      height: 0.75rem;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      background-color: #3b82f6;
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    .progress-bar-review {
+      background-color: #f59e0b;
+    }
+
+    /* Adaptive Badges & Review Banner */
+    .adaptive-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill-flow-normal {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+    .pill-flow-hard {
+      background-color: #ede9fe;
+      color: #6d28d9;
+    }
+    .pill-flow-support {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+    .pill-streak {
+      background-color: #f1f5f9;
+      color: #475569;
+    }
+    .pill-retry {
+      background-color: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+    .pill-coverage {
+      background-color: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .review-banner {
+      background-color: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 1rem;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .review-banner-text {
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .btn-skip-review {
+      background-color: #ffffff;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 0.35rem 0.75rem;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-skip-review:hover {
+      background-color: #fde68a;
+    }
+
+    /* Staff & Options */
+    .staff-container {
+      background-color: #ffffff;
+      border: 4px solid #bae6fd;
+      border-radius: 1.5rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 290px;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+    .staff-container-correct {
+      background-color: #f0fdf4;
+      border-color: #4ade80;
+    }
+    .staff-container-wrong {
+      background-color: #fef2f2;
+      border-color: #f87171;
+    }
+    .staff-container-review {
+      border-color: #fbbf24;
+      background-color: #fffbeb;
+    }
+    .feedback-text {
+      min-height: 2.25rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 0.5rem;
+      margin-bottom: 0.25rem;
+      line-height: 1.3;
+      color: transparent;
+    }
+    .feedback-correct {
+      color: #15803d;
+    }
+    .feedback-wrong {
+      color: #b91c1c;
+    }
+    .vexflow-output {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+    }
+    .vexflow-error {
+      color: #ef4444;
+      font-weight: 700;
+      padding: 1rem;
+    }
+    .grid-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .grid-options {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .note-option-btn {
+      padding: 0.875rem 0;
+      background-color: #e0f2fe;
+      color: #0c4a6e;
+      border: 2px solid #7dd3fc;
+      font-size: 1.5rem;
+      font-weight: 800;
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+    }
+    .note-option-btn:hover:not(:disabled) {
+      background-color: #bae6fd;
+      transform: translateY(-2px);
+    }
+    .btn-correct {
+      background-color: #22c55e !important;
+      color: #ffffff !important;
+      border-color: #16a34a !important;
+    }
+    .btn-wrong {
+      background-color: #ef4444 !important;
+      color: #ffffff !important;
+      border-color: #dc2626 !important;
+    }
+    .note-option-btn.btn-correct-hint {
+      border-color: #16a34a;
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    /* Mastery Tracker */
+    .mastery-panel {
+      background-color: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 1rem;
+      padding: 0.85rem 1rem;
+      margin-top: 0.75rem;
+      text-align: left;
+    }
+    .mastery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 0.5rem;
+    }
+    .mastery-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .mastery-note-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #475569;
+    }
+    .mastery-note-mastered {
+      background-color: #fef9c3;
+      border-color: #facc15;
+      color: #854d0e;
+    }
+    .mastery-note-progress {
+      background-color: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+    .new-note-tag {
+      font-size: 0.62rem;
+      font-weight: 800;
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      padding: 0.05rem 0.3rem;
+      border-radius: 0.35rem;
+      text-transform: uppercase;
+    }
+
+    /* Results Screen */
+    .results-section {
+      text-align: center;
+      padding: 1rem 0;
+    }
+    .results-title {
+      font-size: 1.875rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+    .results-subtext {
+      color: #475569;
+      font-weight: 600;
+      font-size: 1.125rem;
+      margin-top: 0.25rem;
+    }
+    .results-narrow {
+      max-width: 28rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .results-card {
+      background-color: #f0f9ff;
+      border: 4px solid #bae6fd;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .results-badge {
+      font-size: 2.5rem;
+    }
+    .results-percent {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #2563eb;
+    }
+    .results-fraction {
+      color: #475569;
+      font-weight: 700;
+      font-size: 1.125rem;
+    }
+    .results-review-note {
+      color: #b45309;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .results-unlock-msg {
+      color: #16a34a;
+      font-weight: 700;
+      font-size: 1.125rem;
+    }
+    .results-actions {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .btn-action-restart {
+      background-color: #3b82f6;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn-action-next {
+      background-color: #22c55e;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn-action-reset {
+      background-color: #9333ea;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-card">
+    <header id="appHeader" class="app-header">
+      <h1>🎺 Band Note Challenge 🎷</h1>
+      <p>Master your notes & level up your playing!</p>
+    </header>
+
+    <main>
+      <!-- STEP 1: SETUP SCREEN -->
+      <section id="step1-section" class="space-y-5">
+        <div class="setup-box">
+          <label class="setup-label" for="studentEmail">1. Student School Email Address:</label>
+          <div class="flex gap-2">
+            <input
+              type="email"
+              id="studentEmail"
+              name="email"
+              autocomplete="email"
+              placeholder="smithj@hudsonraiders.org"
+              class="input-email"
+            >
+            <button type="button" id="appendDomainBtn" class="btn-domain">
+              + @hudsonraiders.org
+            </button>
+          </div>
+          <p id="emailValidationMsg" class="validation-msg hidden">
+            ⚠️ Please enter a valid email address (e.g., smithj@hudsonraiders.org)
+          </p>
+        </div>
+
+        <div class="setup-box">
+          <label class="setup-label" for="instrumentSelect">2. Pick your instrument:</label>
+          <select id="instrumentSelect" class="select-inst">
+            <option value="">-- Choose Instrument --</option>
+            <option value="Flute">Flute</option>
+            <option value="Clarinet">Clarinet</option>
+            <option value="AltoSax">Alto Saxophone</option>
+            <option value="Trumpet">Trumpet</option>
+            <option value="FrenchHorn">French Horn</option>
+            <option value="Trombone">Trombone / Euphonium</option>
+            <option value="Tuba">Tuba</option>
+            <option value="Mallets">Mallet Percussion</option>
+          </select>
+        </div>
+
+        <div id="levelSelectContainer" class="hidden space-y-4">
+          <label class="setup-label">3. Select Difficulty Level (85% / 13 of 15 to Pass):</label>
+          <div class="grid-levels">
+            <button type="button" id="btnLvl1" data-level="1" class="btn-level btn-lvl-unlocked">⭐ Level 1</button>
+            <button type="button" id="btnLvl2" data-level="2" class="btn-level btn-lvl-locked" disabled>🔒 Level 2</button>
+            <button type="button" id="btnLvl3" data-level="3" class="btn-level btn-lvl-locked" disabled>🔒 Level 3</button>
+            <button type="button" id="btnLvl4" data-level="4" class="btn-level btn-lvl-locked" disabled>🔒 Level 4</button>
+          </div>
+          <div id="levelDescription" class="level-desc"></div>
+
+          <!-- NOTE-LEVEL MASTERY TRACKER -->
+          <div id="setupMasteryPanel" class="mastery-panel">
+            <div class="mastery-header">
+              <span>⭐ Note Mastery (5 correct in a row = Star)</span>
+              <span id="setupMasteryCount">0 / 0 Mastered</span>
+            </div>
+            <div id="setupMasteryGrid" class="mastery-grid"></div>
+          </div>
+        </div>
+
+        <button type="button" id="startBtn" disabled class="btn-primary btn-primary-disabled">
+          Enter Valid Email & Select Instrument to Start
+        </button>
+      </section>
+
+      <!-- STEP 2: QUIZ INTERFACE -->
+      <section id="quiz-section" class="hidden space-y-4">
+        <div id="reviewBanner" class="review-banner hidden">
+          <div class="review-banner-text">
+            🔧 <strong>Mistake Review:</strong> Clear the notes you missed to lock them in! <em>(Your round score is already saved.)</em>
+          </div>
+          <button type="button" id="skipReviewBtn" class="btn-skip-review">
+            Skip to Results →
+          </button>
+        </div>
+
+        <div class="grid-status">
+          <div class="status-card">
+            <span class="status-title">Instrument</span>
+            <span id="activeInstBadge" class="status-value status-value-inst">Flute</span>
+          </div>
+          <div class="status-card">
+            <span id="questionLabel" class="status-title">Question</span>
+            <span id="questionNum" class="status-value status-value-question">1 / 15</span>
+          </div>
+          <div class="status-card">
+            <span class="status-title">Running Score</span>
+            <span id="scoreDisplay" class="status-value status-value-score">100%</span>
+          </div>
+          <div class="status-card">
+            <span class="status-title">Level</span>
+            <span id="activeLevelBadge" class="status-value status-value-level">Level 1</span>
+          </div>
+        </div>
+
+        <div class="progress-bar-bg">
+          <div id="progressBarFill" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="adaptive-strip">
+          <div class="flex gap-2 items-center flex-wrap">
+            <span id="flowBadge" class="pill-badge pill-flow-normal">🎯 Flow: Balanced</span>
+            <span id="streakBadge" class="pill-badge pill-streak">🔥 Streak: 0</span>
+            <span id="coverageBadge" class="pill-badge pill-coverage">📋 New Notes: 0/0</span>
+          </div>
+          <span id="retryBadge" class="pill-badge pill-retry hidden">🔁 Spaced Practice Retry</span>
+        </div>
+
+        <div id="staffContainer" class="staff-container">
+          <div id="feedbackText" class="feedback-text"></div>
+          <div id="vexflowOutput" class="vexflow-output"></div>
+        </div>
+
+        <div id="optionsContainer" class="grid-options"></div>
+      </section>
+
+      <!-- STEP 3: RESULTS SUMMARY -->
+      <section id="results-section" class="hidden space-y-5 results-section">
+        <div>
+          <h2 id="resultsTitle" class="results-title">Round Complete! 🎉</h2>
+          <p id="resultsSubtext" class="results-subtext">Here is how you performed:</p>
+        </div>
+
+        <div id="resultsCard" class="results-card results-narrow space-y-4">
+          <div id="resultsBadge" class="results-badge"></div>
+          <div id="finalPercent" class="results-percent">100%</div>
+          <div id="finalFraction" class="results-fraction">15 out of 15 correct</div>
+          <div id="reviewClearedNote" class="results-review-note hidden"></div>
+          <div id="unlockMessage" class="results-unlock-msg hidden"></div>
+        </div>
+
+        <div id="resultsMasteryPanel" class="mastery-panel results-narrow">
+          <div class="mastery-header">
+            <span>⭐ Level Note Mastery</span>
+            <span id="resultsMasteryCount">0 / 0 Mastered</span>
+          </div>
+          <div id="resultsMasteryGrid" class="mastery-grid"></div>
+        </div>
+
+        <div class="results-actions results-narrow">
+          <button type="button" id="restartBtn" class="hidden btn-primary btn-action-restart">
+            🔄 Try Again
+          </button>
+          <button type="button" id="nextLevelBtn" class="hidden btn-primary btn-action-next">
+            🚀 Advance to Next Level
+          </button>
+          <button type="button" id="startOverBtn" class="hidden btn-primary btn-action-reset">
+            👑 Start Over from Level 1
+          </button>
+        </div>
+
+        <div id="resultsLevelDescription" class="level-desc results-narrow"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & STATIC CONFIGURATION
+    // =========================================================================
+
+    const DEFAULT_SCHOOL_DOMAIN = "@hudsonraiders.org";
+    const TOTAL_QUESTIONS = 15;
+    const PASS_THRESHOLD = 0.85;
+    const MIN_CORRECT_TO_PASS = Math.ceil(TOTAL_QUESTIONS * PASS_THRESHOLD - 1e-9); // 13
+    const MAX_ALLOWED_MISTAKES = TOTAL_QUESTIONS - MIN_CORRECT_TO_PASS; // 2
+    const RETRIES_PER_MISTAKE = 2;
+    const MIN_SPACING_BETWEEN_RETRIES = 1;
+    const REVIEW_PROBABILITY = 0.30;
+    const MASTERY_TARGET = 5;
+    const MIN_LEVEL34_ACCIDENTALS = 4;
+    const ROLLING_WINDOW_SIZE = 5;
+    const CORRECT_FEEDBACK_DELAY_MS = 1100;
+    const WRONG_FEEDBACK_DELAY_MS = 2600;
+
+    const STORAGE_KEYS = {
+      email: "bandStudentEmail",
+      instrument: "bandStudentInst",
+      unlocks: "bandLevelUnlocks",
+      mastery: "bandNoteMastery",
+      logs: "bandNoteLogs"
+    };
+
+    const DEFAULT_FORM_CONFIG = {
+      formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSe5gQZk6fn6Wapf5B7nxIMyrFStRSIW74Hini-61GxKV3DUjg/formResponse",
+      entryName: "entry.1848316150",
+      entryInst: "entry.1753074477",
+      entryLevel: "entry.292060224",
+      entryScore: "entry.255615403"
+    };
+
+    const DIATONIC_LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+    const MASTER_PITCHES = ["A", "A♭", "B", "B♭", "C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "G♭"];
+    const NATURAL_PITCHES = ["A", "B", "C", "D", "E", "F", "G"];
+    const ACCIDENTAL_SYMBOLS = { b: "♭", "#": "♯" };
+    const VEX_ACCIDENTAL_CODES = { "♭": "b", "♯": "#", "♮": "n" };
+
+    const NOTE_NAMES = [
+      "F1", "G1", "Ab1", "A1", "Bb1", "B1",
+      "C2", "D2", "Eb2", "E2", "F2", "F#2", "G2", "Ab2", "A2", "Bb2", "B2",
+      "C3", "C#3", "D3", "Eb3", "E3", "F3", "F#3", "G3", "G#3", "Ab3", "A3", "Bb3", "B3",
+      "C4", "C#4", "Db4", "D4", "D#4", "Eb4", "E4", "F4", "F#4", "G4", "G#4", "Ab4", "A4", "Bb4", "B4",
+      "C5", "C#5", "D5", "Eb5", "E5", "F5", "F#5", "G5", "Ab5", "A5", "Bb5", "B5",
+      "C6", "C#6", "D6", "Eb6", "E6", "F6", "F#6", "G6"
+    ];
+
+    function buildNoteLibrary(noteNames) {
+      return Object.fromEntries(
+        noteNames.map(name => {
+          const [, letter, rawAlt, octaveStr] = /^([A-G])([b#]?)(\d+)$/.exec(name);
+          const alt = rawAlt || null;
+          const step = DIATONIC_LETTERS.indexOf(letter) + (Number(octaveStr) - 4) * 7;
+          const display = alt ? `${letter}${ACCIDENTAL_SYMBOLS[alt]}` : letter;
+          return [name, { name, display, letter, alt, step }];
+        })
+      );
+    }
+
+    const NOTE_LIBRARY = buildNoteLibrary(NOTE_NAMES);
+
+    const KEY_SIGNATURE_MAP = {
+      C_INST:  { 0: "none", 1: "1b",   2: "2b",   3: "3b" },
+      Bb_INST: { 0: "1#",   1: "none", 2: "1b",   3: "2b" },
+      Eb_INST: { 0: "2#",   1: "1#",   2: "none", 3: "1b" },
+      F_INST:  { 0: "1#",   1: "none", 2: "1b",   3: "2b" }
+    };
+
+    const KEY_SIGNATURE_ACCIDENTALS = {
+      "1b": { B: "b" },
+      "2b": { B: "b", E: "b" },
+      "3b": { B: "b", E: "b", A: "b" },
+      "1#": { F: "#" },
+      "2#": { F: "#", C: "#" },
+      "3#": { F: "#", C: "#", G: "#" }
+    };
+
+    const VEX_KEY_SIG_MAP = {
+      none: "C", "1b": "F", "2b": "Bb", "3b": "Eb", "1#": "G", "2#": "D", "3#": "A"
+    };
+
+    function defineInstrument(clef, family, level1, level2And3, level4) {
+      return { clef, family, 1: level1, 2: level2And3, 3: level2And3, 4: level4 };
+    }
+
+    const BB_TREBLE_CONFIG = defineInstrument(
+      "treble",
+      "Bb_INST",
+      ["C4", "D4", "E4", "F4", "G4"],
+      ["Bb3", "B3", "C4", "D4", "E4", "F4", "F#4", "G4", "A4", "Bb3", "B4", "C5"],
+      ["G3", "G#3", "A3", "Bb3", "B3", "C4", "D4", "E4", "F4", "F#4", "G4", "A4", "Bb3", "B4", "C5", "D5", "Eb5", "E5", "F5"]
+    );
+
+    const INSTRUMENTS = {
+      Flute: defineInstrument(
+        "treble",
+        "C_INST",
+        ["Bb4", "C5", "D5", "Eb5", "F5"],
+        ["Ab4", "A4", "Bb4", "C5", "D5", "Eb5", "E5", "F5", "G5", "Ab5", "A5", "Bb5"],
+        ["G4", "G#4", "Ab4", "A4", "Bb4", "B4", "C5", "C#5", "D5", "Eb5", "E5", "F5", "F#5", "G5", "Ab5", "A5", "Bb5", "B5", "C6", "D6", "Eb6", "E6", "F6"]
+      ),
+      Clarinet: BB_TREBLE_CONFIG,
+      AltoSax: defineInstrument(
+        "treble",
+        "Eb_INST",
+        ["G4", "A4", "B4", "C5", "D5"],
+        ["F4", "F#4", "G4", "A4", "B4", "C5", "C#5", "D5", "E5", "F5", "F#5", "G5"],
+        ["D4", "D#4", "E4", "F4", "F#4", "G4", "A4", "B4", "C5", "C#5", "D5", "E5", "F5", "F#5", "G5", "A5", "Bb5", "C6"]
+      ),
+      Trumpet: BB_TREBLE_CONFIG,
+      FrenchHorn: defineInstrument(
+        "treble",
+        "F_INST",
+        ["F4", "G4", "A4", "Bb4", "C5"],
+        ["Eb4", "E4", "F4", "G4", "A4", "Bb4", "B4", "C5", "D5", "Eb5", "E5", "F5"],
+        ["C4", "C#4", "D4", "Eb4", "E4", "F4", "G4", "A4", "Bb4", "B4", "C5", "D5", "Eb5", "E5", "F5", "G5", "Ab5", "A5"]
+      ),
+      Trombone: defineInstrument(
+        "bass",
+        "C_INST",
+        ["Bb2", "C3", "D3", "Eb3", "F3"],
+        ["Ab2", "A2", "Bb2", "C3", "D3", "Eb3", "E3", "F3", "G3", "Ab3", "A3", "Bb3"],
+        ["F2", "F#2", "G2", "Ab2", "A2", "Bb2", "C3", "D3", "Eb3", "E3", "F3", "G3", "Ab3", "A3", "Bb3", "C4", "D4", "Eb4"]
+      ),
+      Tuba: defineInstrument(
+        "bass",
+        "C_INST",
+        ["Bb1", "C2", "D2", "Eb2", "F2"],
+        ["Ab1", "A1", "Bb1", "C2", "D2", "Eb2", "E2", "F2", "G2", "Ab1", "A2", "Bb2"],
+        ["F1", "G1", "Ab1", "A1", "Bb1", "C2", "D2", "Eb2", "E2", "F2", "G2", "Ab2", "A2", "Bb2", "C3", "D3", "Eb3"]
+      ),
+      Mallets: defineInstrument(
+        "treble",
+        "C_INST",
+        ["Bb3", "C4", "D4", "Eb4", "F4"],
+        ["Ab3", "A3", "Bb3", "C4", "D4", "Eb4", "E4", "F4", "G4", "Ab4", "A4", "Bb4"],
+        ["Ab4", "A4", "Bb4", "B4", "C5", "C#5", "D5", "Eb5", "E5", "F5", "F#5", "G5", "Ab5", "A5", "Bb5", "B5", "C6", "C#6", "D6", "Eb6", "E6", "F6", "F#6", "G6"]
+      )
+    };
+
+    const LEVEL_DESCRIPTIONS = {
+      1: "Level 1: Core 5 Beginner Notes (Bb, C, D, Eb, F concert equivalent). No key signatures. Score 85%+ (13/15) to pass.",
+      2: "Level 2: Extended Octave Range (all new notes guaranteed at least once). No key signatures. Score 85%+ to pass.",
+      3: "Level 3: Key Signatures ONLY (0–3 Concert Flats, full note coverage). No accidental symbols next to noteheads. Score 85%+ to pass.",
+      4: "Level 4: Extended Range with Key Signatures & Accidentals mixed together (all new notes covered). Score 85%+ to pass."
+    };
+
+    const LEVEL_PASS_COPY = {
+      1: {
+        title: "⭐ Level 1 Complete! ⭐",
+        subtext: "Awesome start! You've got the basics down.",
+        badge: "🥉",
+        unlockMsg: "Level 2 is now unlocked!"
+      },
+      2: {
+        title: "🌟 Level 2 Mastered! 🌟",
+        subtext: "Fantastic job! Your note-reading is getting fast!",
+        badge: "🥈",
+        unlockMsg: "Level 3 unlocked! Time to tackle key signatures!"
+      },
+      3: {
+        title: "🔥 Level 3 Crushed! 🔥",
+        subtext: "Incredible! Key signatures are no match for you!",
+        badge: "🥇",
+        unlockMsg: "Level 4 unlocked! The ultimate challenge!"
+      },
+      4: {
+        title: "🏆 GRAND MASTER OF MUSIC! 🏆",
+        subtext: "YOU BEAT ALL 4 LEVELS! You are an absolute sight-reading legend!",
+        badge: "👑🎷🎺⭐🏆",
+        unlockMsg: "🎉 All Levels Completed! Feel free to start over anytime."
+      }
+    };
+
+    const FLOW_BADGE_CONFIG = {
+      hard:    { className: "pill-badge pill-flow-hard",    text: "⚡ Flow: Challenge Mode" },
+      support: { className: "pill-badge pill-flow-support", text: "🛡️ Flow: Support Mode" },
+      normal:  { className: "pill-badge pill-flow-normal",  text: "🎯 Flow: Balanced" }
+    };
+
+    // =========================================================================
+    // APPLICATION STATE & DOM HELPERS
+    // =========================================================================
+
+    const state = {
+      currentLevel: 1,
+      maxUnlockedLevel: 1,
+      activeProgressKey: null,
+      currentQuestionIndex: 0,
+      score: 0,
+      mistakeCount: 0,
+      currentNoteObj: null,
+      currentKeySig: "none",
+      currentQuestionIsRetry: false,
+      lastShownNoteName: null,
+
+      levelNewNotes: [],
+      levelNewNotesSet: new Set(),
+      levelReviewNotes: [],
+      unseenNewDeck: [],
+      coveredNewNotes: new Set(),
+      pendingRetries: [],
+      accidentalsShownCount: 0,
+
+      correctStreak: 0,
+      errorStreak: 0,
+      recentResults: [],
+
+      missedInRound: [],
+      isReviewMode: false,
+      reviewQueue: [],
+      initialReviewCount: 0,
+      roundSavedForCurrentAttempt: false,
+      pendingAdvanceTimer: null
+    };
+
+    const byId = id => document.getElementById(id);
+    const setVisible = (el, visible) => el.classList.toggle("hidden", !visible);
+
+    function clearAdvanceTimer() {
+      if (state.pendingAdvanceTimer) {
+        clearTimeout(state.pendingAdvanceTimer);
+        state.pendingAdvanceTimer = null;
+      }
+    }
+
+    function shuffleArray(items) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function pickRandom(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    // =========================================================================
+    // LEVEL UNLOCK PERSISTENCE
+    // =========================================================================
+
+    function getProgressKey(email, instKey) {
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail || !instKey) return null;
+      return `${normalizedEmail}::${instKey}`;
+    }
+
+    function getUnlockStore() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.unlocks) || "{}");
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function getSavedUnlockedLevel(email, instKey) {
+      const key = getProgressKey(email, instKey);
+      if (!key) return 1;
+      const saved = Number(getUnlockStore()[key]);
+      if (!Number.isFinite(saved)) return 1;
+      return Math.min(4, Math.max(1, Math.floor(saved)));
+    }
+
+    function saveUnlockedLevel(email, instKey, level) {
+      const key = getProgressKey(email, instKey);
+      if (!key) return;
+      const clamped = Math.min(4, Math.max(1, Math.floor(level)));
+      try {
+        const store = getUnlockStore();
+        const existing = Number(store[key]) || 1;
+        store[key] = Math.min(4, Math.max(existing, clamped));
+        localStorage.setItem(STORAGE_KEYS.unlocks, JSON.stringify(store));
+      } catch (err) {
+        console.error("Failed to save unlocked level:", err);
+      }
+    }
+
+    function renderLevelButtons() {
+      for (let i = 1; i <= 4; i++) {
+        const btn = byId(`btnLvl${i}`);
+        const isUnlocked = i <= state.maxUnlockedLevel;
+        btn.disabled = !isUnlocked;
+        btn.innerText = isUnlocked ? `⭐ Level ${i}` : `🔒 Level ${i}`;
+
+        if (!isUnlocked) {
+          btn.className = "btn-level btn-lvl-locked";
+        } else if (i === state.currentLevel) {
+          btn.className = "btn-level btn-lvl-active";
+        } else {
+          btn.className = "btn-level btn-lvl-unlocked";
+        }
+      }
+    }
+
+    function unlockLevelForCurrentStudent(level) {
+      const email = byId("studentEmail").value.trim();
+      const instKey = byId("instrumentSelect").value;
+      const clamped = Math.min(4, Math.max(1, Math.floor(level)));
+
+      state.maxUnlockedLevel = Math.max(state.maxUnlockedLevel, clamped);
+      saveUnlockedLevel(email, instKey, state.maxUnlockedLevel);
+      renderLevelButtons();
+    }
+
+    // =========================================================================
+    // SETUP & LEVEL SELECTION
+    // =========================================================================
+
+    function appendDomain() {
+      const emailInput = byId("studentEmail");
+      const val = emailInput.value.trim();
+      if (!val.includes("@")) {
+        emailInput.value = val + DEFAULT_SCHOOL_DOMAIN;
+      }
+      checkSetupReady();
+    }
+
+    function checkSetupReady() {
+      const email = byId("studentEmail").value.trim();
+      const inst = byId("instrumentSelect").value;
+      const startBtn = byId("startBtn");
+      const emailValid = isValidEmail(email);
+      const isReady = emailValid && inst !== "";
+
+      setVisible(byId("emailValidationMsg"), email.length > 0 && !emailValid);
+      setVisible(byId("levelSelectContainer"), isReady);
+
+      if (!isReady) {
+        state.activeProgressKey = null;
+        startBtn.disabled = true;
+        startBtn.className = "btn-primary btn-primary-disabled";
+        startBtn.innerText = "Enter Valid Email & Select Instrument to Start";
+        return;
+      }
+
+      const progressKey = getProgressKey(email, inst);
+      if (progressKey !== state.activeProgressKey) {
+        state.activeProgressKey = progressKey;
+        state.maxUnlockedLevel = getSavedUnlockedLevel(email, inst);
+        state.currentLevel = state.maxUnlockedLevel;
+      }
+
+      renderLevelButtons();
+
+      startBtn.disabled = false;
+      startBtn.className = "btn-primary btn-primary-enabled";
+      startBtn.innerText = `🚀 Start Level ${state.currentLevel} Challenge`;
+
+      localStorage.setItem(STORAGE_KEYS.email, email);
+      localStorage.setItem(STORAGE_KEYS.instrument, inst);
+      updateLevelDescription();
+      renderMasteryPanel("setupMasteryGrid", "setupMasteryCount");
+    }
+
+    function selectLevel(lvl) {
+      if (lvl > state.maxUnlockedLevel) return;
+      state.currentLevel = lvl;
+      renderLevelButtons();
+      updateLevelDescription();
+      checkSetupReady();
+    }
+
+    function updateLevelDescription() {
+      byId("levelDescription").innerText = LEVEL_DESCRIPTIONS[state.currentLevel];
+    }
+
+    // =========================================================================
+    // MUSIC THEORY & LEVEL NOTE POOLS
+    // =========================================================================
+
+    function getAccidentalForNote(note, keySig) {
+      const keyDefaultAcc = (KEY_SIGNATURE_ACCIDENTALS[keySig] || {})[note.letter] || null;
+
+      if (note.alt === keyDefaultAcc) return null;
+      if (note.alt === "b") return "♭";
+      if (note.alt === "#") return "♯";
+      if (note.alt === null && keyDefaultAcc !== null) return "♮";
+
+      return null;
+    }
+
+    function getValidLevel3KeySigs(noteObj, instFamily) {
+      const valid = [];
+      for (let flats = 0; flats <= 3; flats++) {
+        const keySig = KEY_SIGNATURE_MAP[instFamily][flats];
+        if (getAccidentalForNote(noteObj, keySig) === null) {
+          valid.push({ flats, keySig });
+        }
+      }
+      return valid;
+    }
+
+    function getPriorNotesForLevel(instData, level) {
+      if (level === 2) return new Set(instData[1]);
+      if (level === 4) return new Set([...instData[1], ...instData[2], ...instData[3]]);
+      return new Set();
+    }
+
+    function getLevelNotePools(instKey, level) {
+      const instData = INSTRUMENTS[instKey];
+      let validLevelPool = Array.from(new Set(instData[level]));
+
+      if (level === 3) {
+        const keySigCompatible = validLevelPool.filter(
+          key => getValidLevel3KeySigs(NOTE_LIBRARY[key], instData.family).length > 0
+        );
+        if (keySigCompatible.length > 0) validLevelPool = keySigCompatible;
+      }
+
+      const priorNotes = getPriorNotesForLevel(instData, level);
+      let newNotes = validLevelPool.filter(k => !priorNotes.has(k));
+      let reviewNotes = validLevelPool.filter(k => priorNotes.has(k));
+
+      if (newNotes.length === 0) {
+        newNotes = [...validLevelPool];
+        reviewNotes = [];
+      }
+
+      return { newNotes, reviewNotes, validLevelPool };
+    }
+
+    // =========================================================================
+    // NOTE-LEVEL MASTERY TRACKING
+    // =========================================================================
+
+    function getMasteryStore() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.mastery) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function updateNoteMastery(instKey, noteName, isCorrect) {
+      const store = getMasteryStore();
+      store[instKey] = store[instKey] || {};
+      const prev = store[instKey][noteName] || 0;
+
+      store[instKey][noteName] = isCorrect
+        ? Math.min(MASTERY_TARGET, prev + 1)
+        : (prev >= MASTERY_TARGET ? MASTERY_TARGET - 2 : 0);
+
+      localStorage.setItem(STORAGE_KEYS.mastery, JSON.stringify(store));
+    }
+
+    function createMasteryPill(noteKey, noteObj, streak, showNewTag) {
+      const pill = document.createElement("span");
+      const newTagHtml = showNewTag ? ` <span class="new-note-tag">New</span>` : "";
+
+      if (streak >= MASTERY_TARGET) {
+        pill.className = "mastery-note-pill mastery-note-mastered";
+        pill.innerHTML = `⭐ ${noteObj.display}${newTagHtml}`;
+        pill.title = `${noteKey}: Mastered!`;
+      } else if (streak > 0) {
+        pill.className = "mastery-note-pill mastery-note-progress";
+        pill.innerHTML = `${noteObj.display} (${streak}/${MASTERY_TARGET})${newTagHtml}`;
+        pill.title = `${noteKey}: ${streak} of ${MASTERY_TARGET} consecutive correct`;
+      } else {
+        pill.className = "mastery-note-pill";
+        pill.innerHTML = `${noteObj.display}${newTagHtml}`;
+        pill.title = `${noteKey}: 0 of ${MASTERY_TARGET}`;
+      }
+
+      return pill;
+    }
+
+    function renderMasteryPanel(gridId, countId) {
+      const instKey = byId("instrumentSelect").value;
+      const gridEl = byId(gridId);
+      const countEl = byId(countId);
+      if (!instKey || !gridEl || !countEl) return;
+
+      const instMastery = getMasteryStore()[instKey] || {};
+      const { newNotes, reviewNotes } = getLevelNotePools(instKey, state.currentLevel);
+      const newSet = new Set(newNotes);
+      const orderedNotes = [...newNotes, ...reviewNotes];
+
+      gridEl.innerHTML = "";
+      let masteredCount = 0;
+
+      for (const noteKey of orderedNotes) {
+        const noteObj = NOTE_LIBRARY[noteKey];
+        if (!noteObj) continue;
+
+        const streak = instMastery[noteKey] || 0;
+        if (streak >= MASTERY_TARGET) masteredCount++;
+
+        const showNewTag = newSet.has(noteKey) && reviewNotes.length > 0;
+        gridEl.appendChild(createMasteryPill(noteKey, noteObj, streak, showNewTag));
+      }
+
+      countEl.innerText = `${masteredCount} / ${orderedNotes.length} Mastered`;
+    }
+
+    // =========================================================================
+    // QUIZ LIFECYCLE & ADAPTIVE QUESTION GENERATOR
+    // =========================================================================
+
+    function resetRoundState(instKey) {
+      const pools = getLevelNotePools(instKey, state.currentLevel);
+
+      Object.assign(state, {
+        score: 0,
+        mistakeCount: 0,
+        currentQuestionIndex: 0,
+        lastShownNoteName: null,
+        accidentalsShownCount: 0,
+        correctStreak: 0,
+        errorStreak: 0,
+        recentResults: [],
+        missedInRound: [],
+        isReviewMode: false,
+        reviewQueue: [],
+        initialReviewCount: 0,
+        roundSavedForCurrentAttempt: false,
+        levelNewNotes: pools.newNotes,
+        levelNewNotesSet: new Set(pools.newNotes),
+        levelReviewNotes: pools.reviewNotes,
+        unseenNewDeck: shuffleArray(pools.newNotes),
+        coveredNewNotes: new Set(),
+        pendingRetries: []
+      });
+    }
+
+    function startQuiz() {
+      clearAdvanceTimer();
+
+      setVisible(byId("appHeader"), false);
+      setVisible(byId("step1-section"), false);
+      setVisible(byId("quiz-section"), true);
+      setVisible(byId("results-section"), false);
+      setVisible(byId("reviewBanner"), false);
+
+      const instSelect = byId("instrumentSelect");
+      const instLabel = instSelect.options[instSelect.selectedIndex].text.split("/")[0].trim();
+
+      byId("activeInstBadge").innerText = instLabel;
+      byId("activeLevelBadge").innerText = `Level ${state.currentLevel}`;
+      byId("questionLabel").innerText = "Question";
+      byId("progressBarFill").className = "progress-bar-fill";
+
+      resetRoundState(instSelect.value);
+      showQuestion();
+    }
+
+    function getRollingAccuracy() {
+      if (state.recentResults.length === 0) return 1;
+      const hits = state.recentResults.filter(Boolean).length;
+      return hits / state.recentResults.length;
+    }
+
+    function getDistractorDifficultyMode() {
+      if (state.correctStreak >= 3) return "hard";
+      if (state.errorStreak >= 2) return "support";
+      return "normal";
+    }
+
+    function pickKeySignatureForNote(noteObj, instFamily, isRetry) {
+      if (state.currentLevel < 3) return "none";
+
+      let targetFlatRange = [0, 1, 2, 3];
+      if (!isRetry && state.recentResults.length >= 3) {
+        const rollingAcc = getRollingAccuracy();
+        if (rollingAcc < 0.70) targetFlatRange = [0, 1];
+        else if (rollingAcc >= 0.85) targetFlatRange = [2, 3];
+      }
+
+      if (state.currentLevel === 3) {
+        const validSigs = getValidLevel3KeySigs(noteObj, instFamily);
+        const preferred = validSigs.filter(v => targetFlatRange.includes(v.flats));
+        const pool = preferred.length > 0 ? preferred : validSigs;
+        return pool.length > 0 ? pickRandom(pool).keySig : "none";
+      }
+
+      return KEY_SIGNATURE_MAP[instFamily][pickRandom(targetFlatRange)];
+    }
+
+    function filterPreferredCandidates(indices, getNoteObj, preferAccidental) {
+      if (!preferAccidental) return indices;
+      const accidentalMatches = indices.filter(idx => getNoteObj(idx).alt !== null);
+      return accidentalMatches.length > 0 ? accidentalMatches : indices;
+    }
+
+    function drawFromUnseenDeck(preferAccidental) {
+      const deck = state.unseenNewDeck;
+      if (deck.length === 0) return null;
+
+      let candidateIndices = deck.map((_, idx) => idx);
+      const nonRepeat = candidateIndices.filter(idx => deck[idx] !== state.lastShownNoteName);
+      if (nonRepeat.length > 0) candidateIndices = nonRepeat;
+
+      candidateIndices = filterPreferredCandidates(
+        candidateIndices,
+        idx => NOTE_LIBRARY[deck[idx]],
+        preferAccidental
+      );
+
+      return deck.splice(candidateIndices[0], 1)[0];
+    }
+
+    function drawFromPendingRetries(qIndex, remainingQuestions, preferAccidental) {
+      const retries = state.pendingRetries;
+      if (retries.length === 0) return null;
+
+      let candidateIndices = retries
+        .map((r, idx) => ({ r, idx }))
+        .filter(({ r }) => r.dueAt <= qIndex && r.note.name !== state.lastShownNoteName)
+        .map(({ idx }) => idx);
+
+      if (candidateIndices.length === 0) {
+        const slotsAvailableForRetries = remainingQuestions - state.unseenNewDeck.length;
+        if (retries.length < slotsAvailableForRetries) return null;
+
+        const nonRepeat = retries
+          .map((r, idx) => ({ r, idx }))
+          .filter(({ r }) => r.note.name !== state.lastShownNoteName)
+          .map(({ idx }) => idx);
+        candidateIndices = nonRepeat.length > 0 ? nonRepeat : [0];
+      }
+
+      candidateIndices = filterPreferredCandidates(
+        candidateIndices,
+        idx => retries[idx].note,
+        preferAccidental
+      );
+
+      return retries.splice(candidateIndices[0], 1)[0];
+    }
+
+    function pickRandomFromPool(pool, preferAccidental) {
+      let candidates = pool.filter(k => k !== state.lastShownNoteName);
+      if (candidates.length === 0) candidates = [...pool];
+
+      if (preferAccidental) {
+        const accCandidates = candidates.filter(k => NOTE_LIBRARY[k].alt !== null);
+        if (accCandidates.length > 0) candidates = accCandidates;
+      }
+
+      return pickRandom(candidates);
+    }
+
+    function selectNextQuestionCandidate(instFamily, remainingQuestions, needMoreAccidentals) {
+      const qIndex = state.currentQuestionIndex;
+      const unseenCount = state.unseenNewDeck.length;
+
+      // 1. Hard coverage-first guarantee for unseen new notes
+      if (unseenCount >= remainingQuestions) {
+        const note = NOTE_LIBRARY[drawFromUnseenDeck(needMoreAccidentals)];
+        return { note, keySig: pickKeySignatureForNote(note, instFamily, false), isRetry: false };
+      }
+
+      // 2. Due or urgent spaced targeted retries when spare slots exist beyond unseen new notes
+      if (state.pendingRetries.length > 0 && remainingQuestions > unseenCount) {
+        const retryItem = drawFromPendingRetries(qIndex, remainingQuestions, needMoreAccidentals);
+        if (retryItem) {
+          return { note: retryItem.note, keySig: retryItem.keySig, isRetry: true };
+        }
+      }
+
+      // 3. Draw unseen new notes, mixing prior-level review notes only when future retry budget is safe
+      if (unseenCount > 0) {
+        const remainingPassableMistakes = Math.max(0, MAX_ALLOWED_MISTAKES - state.mistakeCount);
+        const reservedForFutureRetries = remainingPassableMistakes * RETRIES_PER_MISTAKE;
+        const safeSpareSlots = remainingQuestions - unseenCount - state.pendingRetries.length - reservedForFutureRetries;
+        const canMixReview = safeSpareSlots > 0 && state.levelReviewNotes.length > 0 && Math.random() < REVIEW_PROBABILITY;
+
+        const noteKey = canMixReview
+          ? pickRandomFromPool(state.levelReviewNotes, needMoreAccidentals)
+          : drawFromUnseenDeck(needMoreAccidentals);
+        const note = NOTE_LIBRARY[noteKey];
+        return { note, keySig: pickKeySignatureForNote(note, instFamily, false), isRetry: false };
+      }
+
+      // 4. All new notes covered — fill remaining slots with weighted mix
+      const useReview = state.levelReviewNotes.length > 0 && Math.random() < REVIEW_PROBABILITY;
+      const pool = useReview ? state.levelReviewNotes : state.levelNewNotes;
+      const note = NOTE_LIBRARY[pickRandomFromPool(pool, needMoreAccidentals)];
+      return { note, keySig: pickKeySignatureForNote(note, instFamily, false), isRetry: false };
+    }
+
+    function generateNextQuestion() {
+      const instKey = byId("instrumentSelect").value;
+      const instFamily = INSTRUMENTS[instKey].family;
+      const remainingQuestions = TOTAL_QUESTIONS - state.currentQuestionIndex;
+      const needMoreAccidentals =
+        (state.currentLevel === 3 || state.currentLevel === 4) &&
+        remainingQuestions <= Math.max(0, MIN_LEVEL34_ACCIDENTALS - state.accidentalsShownCount);
+
+      const candidate = selectNextQuestionCandidate(instFamily, remainingQuestions, needMoreAccidentals);
+
+      if (state.levelNewNotesSet.has(candidate.note.name)) {
+        state.coveredNewNotes.add(candidate.note.name);
+      }
+      if (candidate.note.alt !== null) {
+        state.accidentalsShownCount++;
+      }
+      state.lastShownNoteName = candidate.note.name;
+
+      return candidate;
+    }
+
+    function scheduleSpacedRetries(missedNote, missedKeySig) {
+      const latestDue = state.pendingRetries
+        .filter(r => r.note.name === missedNote.name)
+        .reduce((max, r) => Math.max(max, r.dueAt), state.currentQuestionIndex);
+
+      const step = MIN_SPACING_BETWEEN_RETRIES + 1;
+      const remainingAfterCurrent = TOTAL_QUESTIONS - (state.currentQuestionIndex + 1);
+      const maxPossibleRetries = Math.max(0, remainingAfterCurrent - state.unseenNewDeck.length);
+
+      for (let i = 1; i <= RETRIES_PER_MISTAKE; i++) {
+        if (state.pendingRetries.length >= maxPossibleRetries) break;
+        state.pendingRetries.push({
+          note: missedNote,
+          keySig: missedKeySig,
+          dueAt: latestDue + i * step
+        });
+      }
+
+      state.pendingRetries.sort((a, b) => a.dueAt - b.dueAt);
+    }
+
+    // =========================================================================
+    // QUESTION DISPLAY & VEXFLOW RENDERING
+    // =========================================================================
+
+    function updateAdaptiveBadges(isRetry) {
+      const flowConfig = FLOW_BADGE_CONFIG[getDistractorDifficultyMode()];
+      const flowBadge = byId("flowBadge");
+
+      flowBadge.className = flowConfig.className;
+      flowBadge.innerText = flowConfig.text;
+      byId("streakBadge").innerText = `🔥 Streak: ${state.correctStreak}`;
+      byId("coverageBadge").innerText = `📋 New Notes: ${state.coveredNewNotes.size}/${state.levelNewNotes.length}`;
+      setVisible(byId("retryBadge"), isRetry && !state.isReviewMode);
+    }
+
+    function updateQuestionHeader() {
+      if (state.isReviewMode) {
+        byId("questionLabel").innerText = "To Clear";
+        byId("questionNum").innerText = `${state.reviewQueue.length} left`;
+        byId("activeLevelBadge").innerText = "Review";
+        const cleared = Math.max(0, state.initialReviewCount - state.reviewQueue.length);
+        const reviewPct = state.initialReviewCount > 0 ? Math.round((cleared / state.initialReviewCount) * 100) : 100;
+        byId("progressBarFill").style.width = `${reviewPct}%`;
+        return;
+      }
+
+      byId("questionLabel").innerText = "Question";
+      byId("questionNum").innerText = `${state.currentQuestionIndex + 1} / ${TOTAL_QUESTIONS}`;
+      const runningPct = state.currentQuestionIndex === 0
+        ? 100
+        : Math.round((state.score / state.currentQuestionIndex) * 100);
+      byId("scoreDisplay").innerText = `${runningPct}%`;
+      const pctProgress = Math.round((state.currentQuestionIndex / TOTAL_QUESTIONS) * 100);
+      byId("progressBarFill").style.width = `${pctProgress}%`;
+    }
+
+    function setFeedback(text, variant = "") {
+      const feedbackEl = byId("feedbackText");
+      feedbackEl.innerText = text;
+      feedbackEl.className = variant ? `feedback-text feedback-${variant}` : "feedback-text";
+    }
+
+    function showQuestion() {
+      if (!state.isReviewMode && state.currentQuestionIndex >= TOTAL_QUESTIONS) {
+        finishMainRound();
+        return;
+      }
+      if (state.isReviewMode && state.reviewQueue.length === 0) {
+        showResultsScreen(true);
+        return;
+      }
+
+      const question = state.isReviewMode ? state.reviewQueue[0] : generateNextQuestion();
+      state.currentNoteObj = question.note;
+      state.currentKeySig = question.keySig;
+      state.currentQuestionIsRetry = state.isReviewMode ? false : Boolean(question.isRetry);
+
+      byId("staffContainer").className = state.isReviewMode
+        ? "staff-container staff-container-review"
+        : "staff-container";
+      setFeedback("");
+      updateQuestionHeader();
+      updateAdaptiveBadges(state.currentQuestionIsRetry);
+
+      try {
+        renderVexFlowStaff(state.currentNoteObj, state.currentKeySig, null);
+      } catch (err) {
+        console.error("VexFlow Render Error:", err);
+      }
+
+      renderOptions(state.currentNoteObj);
+    }
+
+    function getVexFlowNamespace() {
+      if (typeof Vex !== "undefined" && Vex.Flow) return Vex.Flow;
+      if (typeof VexFlow !== "undefined") return VexFlow.Flow || VexFlow;
+      return null;
+    }
+
+    function buildVexStaveNote(VF, note, keySig, instClef, highlightMode) {
+      const { StaveNote, Accidental } = VF;
+      const pitchStr = `${note.letter.toLowerCase()}${note.alt || ""}`;
+      const octaveStr = note.name.replace(/[^0-9]/g, "");
+      const middleLineStep = instClef === "treble" ? 6 : -6;
+
+      const staveNote = new StaveNote({
+        keys: [`${pitchStr}/${octaveStr}`],
+        duration: "q",
+        clef: instClef
+      });
+      staveNote.setStemDirection(note.step >= middleLineStep ? -1 : 1);
+
+      if (highlightMode === "neighbor" || highlightMode === "ledger") {
+        staveNote.setStyle({ fillStyle: "#b45309", strokeStyle: "#b45309" });
+      }
+
+      const accNeeded = getAccidentalForNote(note, keySig);
+      const vexAccCode = VEX_ACCIDENTAL_CODES[accNeeded];
+      if (vexAccCode) {
+        staveNote.addModifier(new Accidental(vexAccCode));
+      }
+
+      return staveNote;
+    }
+
+    function drawDiagnosticHighlight(context, stave, staveNote, noteStartX, keySig, highlightMode) {
+      if (!highlightMode) return;
+
+      try {
+        if (highlightMode === "keysig" && keySig !== "none") {
+          context.save();
+          context.setFillStyle("rgba(251, 191, 36, 0.35)");
+          context.setStrokeStyle("#d97706");
+          const ksStartX = 42;
+          const ksWidth = Math.max(24, noteStartX - ksStartX - 6);
+          const topY = stave.getYForLine(0) - 8;
+          const height = (stave.getYForLine(4) - stave.getYForLine(0)) + 16;
+          context.fillRect(ksStartX, topY, ksWidth, height);
+          context.strokeRect(ksStartX, topY, ksWidth, height);
+          context.restore();
+          return;
+        }
+
+        if (highlightMode === "neighbor" && typeof staveNote.getYs === "function") {
+          const ys = staveNote.getYs();
+          if (ys && ys.length > 0) {
+            context.save();
+            context.setFillStyle("rgba(250, 204, 21, 0.35)");
+            context.fillRect(14, ys[0] - 4.5, 182, 9);
+            context.restore();
+          }
+        }
+      } catch {
+        // Non-critical highlight fallback
+      }
+    }
+
+    function renderVexFlowStaff(note, keySig, highlightMode) {
+      const outputDiv = byId("vexflowOutput");
+      outputDiv.innerHTML = "";
+
+      const VF = getVexFlowNamespace();
+      if (!VF) {
+        outputDiv.innerHTML =
+          "<p class='vexflow-error'>Local 'vexflow.js' file not found. Please place 'vexflow.js' in the same folder as this HTML file.</p>";
+        return;
+      }
+
+      const { Renderer, Stave, Formatter, Voice } = VF;
+      const instClef = INSTRUMENTS[byId("instrumentSelect").value].clef;
+
+      const renderer = new Renderer(outputDiv, Renderer.Backends.SVG);
+      renderer.resize(320, 210);
+      const context = renderer.getContext();
+      context.scale(1.5, 1.5);
+
+      const stave = new Stave(10, 10, 190);
+      stave.addClef(instClef);
+      if (keySig !== "none" && VEX_KEY_SIG_MAP[keySig]) {
+        stave.addKeySignature(VEX_KEY_SIG_MAP[keySig]);
+      }
+      stave.setContext(context).draw();
+
+      const staveNote = buildVexStaveNote(VF, note, keySig, instClef, highlightMode);
+      const noteStartX = stave.getNoteStartX();
+      const centerNoteX = noteStartX + (stave.getNoteEndX() - noteStartX) / 2 - 10;
+      stave.setNoteStartX(centerNoteX);
+
+      const voice = new Voice({ num_beats: 1, beat_value: 4 }).addTickables([staveNote]);
+      new Formatter().joinVoices([voice]).format([voice], 40);
+      voice.draw(context, stave);
+
+      drawDiagnosticHighlight(context, stave, staveNote, noteStartX, keySig, highlightMode);
+    }
+
+    // =========================================================================
+    // ADAPTIVE DISTRACTORS & DIAGNOSTIC FEEDBACK
+    // =========================================================================
+
+    function addCandidatesUpTo(targetSet, candidates, maxSize) {
+      for (const candidate of candidates) {
+        if (targetSet.size >= maxSize) break;
+        targetSet.add(candidate);
+      }
+    }
+
+    function renderOptions(correctNote) {
+      const container = byId("optionsContainer");
+      container.innerHTML = "";
+
+      const optionsSet = new Set([correctNote.display]);
+      if (correctNote.alt !== null && correctNote.letter) {
+        optionsSet.add(correctNote.letter);
+      }
+
+      const mode = getDistractorDifficultyMode();
+      const corrIdx = DIATONIC_LETTERS.indexOf(correctNote.letter);
+
+      if (mode === "hard") {
+        const neighborUp = DIATONIC_LETTERS[(corrIdx + 1) % 7];
+        const neighborDown = DIATONIC_LETTERS[(corrIdx + 6) % 7];
+        const hardCandidates = shuffleArray(
+          MASTER_PITCHES.filter(p => p[0] === correctNote.letter || p[0] === neighborUp || p[0] === neighborDown)
+        );
+        addCandidatesUpTo(optionsSet, hardCandidates, 8);
+      } else if (mode === "support") {
+        const farNaturals = shuffleArray(
+          NATURAL_PITCHES.filter(p => {
+            const idx = DIATONIC_LETTERS.indexOf(p);
+            const dist = Math.min((idx - corrIdx + 7) % 7, (corrIdx - idx + 7) % 7);
+            return dist >= 2;
+          })
+        );
+        addCandidatesUpTo(optionsSet, farNaturals, 7);
+      }
+
+      addCandidatesUpTo(optionsSet, shuffleArray(MASTER_PITCHES), 8);
+
+      const sortedOptions = Array.from(optionsSet).sort((a, b) =>
+        a.localeCompare(b, "en", { sensitivity: "base" })
+      );
+
+      for (const opt of sortedOptions) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "note-option-btn";
+        btn.innerText = opt;
+        btn.addEventListener("click", () => handleAnswer(opt, btn));
+        container.appendChild(btn);
+      }
+    }
+
+    function getDiagnosticFeedback(selectedDisplay, correctNote, keySig, instClef) {
+      const selLetter = selectedDisplay[0];
+      const selHasAcc = selectedDisplay.length > 1;
+      const accOnStaff = getAccidentalForNote(correctNote, keySig);
+      const lineOrSpace = Math.abs(correctNote.step) % 2 === 0 ? "line" : "space";
+
+      // 1. Key signature / accidental error
+      if (selLetter === correctNote.letter) {
+        if (correctNote.alt !== null && accOnStaff === null) {
+          return {
+            message: `🔑 Check the key signature! It turns ${correctNote.letter} into ${correctNote.display}.`,
+            highlight: "keysig"
+          };
+        }
+        if (accOnStaff !== null) {
+          return {
+            message: `👀 Watch the ${accOnStaff} symbol next to the notehead! That's ${correctNote.display}.`,
+            highlight: "neighbor"
+          };
+        }
+        if (correctNote.alt === null && selHasAcc) {
+          return {
+            message: `🔑 Check the key signature — no sharp or flat here! That's ${correctNote.display}.`,
+            highlight: keySig !== "none" ? "keysig" : null
+          };
+        }
+      }
+
+      // 2. Adjacent step error
+      const selIdx = DIATONIC_LETTERS.indexOf(selLetter);
+      const corrIdx = DIATONIC_LETTERS.indexOf(correctNote.letter);
+      const diff = (selIdx - corrIdx + 7) % 7;
+
+      if (diff === 1 || diff === 6) {
+        const direction = diff === 1 ? "high" : "low";
+        return {
+          message: `📏 Close — 1 step too ${direction}! Notice it's on a ${lineOrSpace}. That's ${correctNote.display}.`,
+          highlight: "neighbor"
+        };
+      }
+
+      // 3. Ledger line note
+      const isLedger = instClef === "treble"
+        ? (correctNote.step <= 0 || correctNote.step >= 12)
+        : (correctNote.step <= -12 || correctNote.step >= 0);
+
+      if (isLedger) {
+        const isHighEdge = instClef === "treble" ? correctNote.step >= 12 : correctNote.step >= 0;
+        const edge = isHighEdge ? "top" : "bottom";
+        return {
+          message: `🪜 Ledger line note! Count step-by-step from the ${edge} of the staff. That's ${correctNote.display}.`,
+          highlight: "ledger"
+        };
+      }
+
+      // 4. General fallback
+      return {
+        message: `❌ That note is ${correctNote.display} (sitting on a ${lineOrSpace}).`,
+        highlight: "neighbor"
+      };
+    }
+
+    function recordRollingResult(isCorrect) {
+      state.recentResults.push(isCorrect);
+      if (state.recentResults.length > ROLLING_WINDOW_SIZE) {
+        state.recentResults.shift();
+      }
+    }
+
+    function updateRunningScoreDisplay() {
+      const runningPct = Math.round((state.score / (state.currentQuestionIndex + 1)) * 100);
+      byId("scoreDisplay").innerText = `${runningPct}%`;
+    }
+
+    function scheduleAdvance(delayMs) {
+      clearAdvanceTimer();
+      state.pendingAdvanceTimer = setTimeout(() => {
+        if (!state.isReviewMode) state.currentQuestionIndex++;
+        showQuestion();
+      }, delayMs);
+    }
+
+    function handleCorrectAnswer(buttonEl) {
+      state.correctStreak++;
+      state.errorStreak = 0;
+
+      if (state.isReviewMode) {
+        state.reviewQueue.shift();
+      } else {
+        state.score++;
+        recordRollingResult(true);
+        updateRunningScoreDisplay();
+      }
+
+      const message = state.currentQuestionIsRetry
+        ? `🔁 Nailed it on the retry! That's ${state.currentNoteObj.display}!`
+        : (state.isReviewMode ? `✅ Cleared ${state.currentNoteObj.display}!` : "✨ Correct! Great job!");
+
+      byId("staffContainer").className = "staff-container staff-container-correct";
+      setFeedback(message, "correct");
+      buttonEl.className = "note-option-btn btn-correct";
+
+      scheduleAdvance(CORRECT_FEEDBACK_DELAY_MS);
+    }
+
+    function handleIncorrectAnswer(selectedDisplay, buttonEl, instClef) {
+      state.correctStreak = 0;
+      state.errorStreak++;
+
+      const diag = getDiagnosticFeedback(selectedDisplay, state.currentNoteObj, state.currentKeySig, instClef);
+
+      if (state.isReviewMode) {
+        state.reviewQueue.push(state.reviewQueue.shift());
+      } else {
+        state.mistakeCount++;
+        recordRollingResult(false);
+        scheduleSpacedRetries(state.currentNoteObj, state.currentKeySig);
+
+        const alreadyTracked = state.missedInRound.some(
+          m => m.note.name === state.currentNoteObj.name && m.keySig === state.currentKeySig
+        );
+        if (!alreadyTracked) {
+          state.missedInRound.push({ note: state.currentNoteObj, keySig: state.currentKeySig });
+        }
+
+        updateRunningScoreDisplay();
+      }
+
+      byId("staffContainer").className = "staff-container staff-container-wrong";
+      setFeedback(diag.message, "wrong");
+      buttonEl.className = "note-option-btn btn-wrong";
+
+      document.querySelectorAll("#optionsContainer button").forEach(btn => {
+        if (btn.innerText === state.currentNoteObj.display) {
+          btn.classList.add("btn-correct-hint");
+        }
+      });
+
+      try {
+        renderVexFlowStaff(state.currentNoteObj, state.currentKeySig, diag.highlight);
+      } catch (err) {
+        console.error("VexFlow Highlight Error:", err);
+      }
+
+      scheduleAdvance(WRONG_FEEDBACK_DELAY_MS);
+    }
+
+    function handleAnswer(selectedDisplay, buttonEl) {
+      const instKey = byId("instrumentSelect").value;
+      const isCorrect = selectedDisplay === state.currentNoteObj.display;
+
+      document.querySelectorAll("#optionsContainer button").forEach(btn => {
+        btn.disabled = true;
+      });
+
+      updateNoteMastery(instKey, state.currentNoteObj.name, isCorrect);
+
+      if (isCorrect) {
+        handleCorrectAnswer(buttonEl);
+      } else {
+        handleIncorrectAnswer(selectedDisplay, buttonEl, INSTRUMENTS[instKey].clef);
+      }
+    }
+
+    // =========================================================================
+    // ROUND COMPLETION, MISTAKE REVIEW & RESULTS
+    // =========================================================================
+
+    function finishMainRound() {
+      const percent = Math.round((state.score / TOTAL_QUESTIONS) * 100);
+
+      if (!state.roundSavedForCurrentAttempt) {
+        saveScoreToStorage(percent);
+        autoPostToGoogleForm(percent);
+        if (state.score >= MIN_CORRECT_TO_PASS && state.currentLevel < 4) {
+          unlockLevelForCurrentStudent(state.currentLevel + 1);
+        }
+        state.roundSavedForCurrentAttempt = true;
+      }
+
+      if (state.missedInRound.length > 0) {
+        state.isReviewMode = true;
+        state.reviewQueue = [...state.missedInRound];
+        state.initialReviewCount = state.reviewQueue.length;
+        setVisible(byId("reviewBanner"), true);
+        byId("progressBarFill").className = "progress-bar-fill progress-bar-review";
+        showQuestion();
+        return;
+      }
+
+      showResultsScreen(false);
+    }
+
+    function skipReviewToResults() {
+      clearAdvanceTimer();
+      state.isReviewMode = false;
+      showResultsScreen(false);
+    }
+
+    function renderPassedResults() {
+      const nextBtn = byId("nextLevelBtn");
+      const resultsLevelDesc = byId("resultsLevelDescription");
+
+      if (state.currentLevel < 4) {
+        const nextLvl = state.currentLevel + 1;
+        unlockLevelForCurrentStudent(nextLvl);
+
+        setVisible(nextBtn, true);
+        nextBtn.innerText = `🚀 Advance to Level ${nextLvl}`;
+        resultsLevelDesc.innerText = `Up Next: ${LEVEL_DESCRIPTIONS[nextLvl]}`;
+      } else {
+        resultsLevelDesc.innerText = `Completed: ${LEVEL_DESCRIPTIONS[4]}`;
+        setVisible(byId("startOverBtn"), true);
+      }
+
+      const copy = LEVEL_PASS_COPY[state.currentLevel];
+      byId("resultsTitle").innerText = copy.title;
+      byId("resultsSubtext").innerText = copy.subtext;
+      byId("resultsBadge").innerText = copy.badge;
+      byId("unlockMessage").innerText = copy.unlockMsg;
+      launchOfflineConfetti();
+    }
+
+    function renderFailedResults() {
+      setVisible(byId("restartBtn"), true);
+      byId("resultsTitle").innerText = "Keep Practicing! 💪";
+      byId("resultsSubtext").innerText =
+        `You need 85% (${MIN_CORRECT_TO_PASS}/${TOTAL_QUESTIONS} — max 2 mistakes) to unlock the next level.`;
+      byId("resultsBadge").innerText = "🎵";
+      byId("unlockMessage").innerText = "You can do it! Give it another try!";
+      byId("resultsLevelDescription").innerText = `Current Level: ${LEVEL_DESCRIPTIONS[state.currentLevel]}`;
+    }
+
+    function showResultsScreen(clearedAllMistakes) {
+      setVisible(byId("quiz-section"), false);
+      setVisible(byId("reviewBanner"), false);
+      setVisible(byId("results-section"), true);
+
+      const percent = Math.round((state.score / TOTAL_QUESTIONS) * 100);
+      byId("finalPercent").innerText = `${percent}%`;
+      byId("finalFraction").innerText =
+        `${state.score} out of ${TOTAL_QUESTIONS} correct (${state.coveredNewNotes.size}/${state.levelNewNotes.length} new notes covered)`;
+
+      const reviewClearedNote = byId("reviewClearedNote");
+      const showReviewSummary = clearedAllMistakes && state.initialReviewCount > 0;
+      setVisible(reviewClearedNote, showReviewSummary);
+      if (showReviewSummary) {
+        const plural = state.initialReviewCount > 1 ? "s" : "";
+        reviewClearedNote.innerText =
+          `🔧 Bonus Mistake Review Complete: Cleared all ${state.initialReviewCount} missed note${plural}!`;
+      }
+
+      setVisible(byId("restartBtn"), false);
+      setVisible(byId("nextLevelBtn"), false);
+      setVisible(byId("startOverBtn"), false);
+      setVisible(byId("unlockMessage"), true);
+
+      if (state.score >= MIN_CORRECT_TO_PASS) {
+        renderPassedResults();
+      } else {
+        renderFailedResults();
+      }
+
+      renderMasteryPanel("resultsMasteryGrid", "resultsMasteryCount");
+    }
+
+    function launchOfflineConfetti() {
+      const canvas = byId("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#22c55e", "#3b82f6", "#eab308", "#ec4899", "#a855f7"];
+      const particles = Array.from({ length: 80 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 16,
+        vy: (Math.random() - 0.8) * 16,
+        size: Math.random() * 8 + 4,
+        color: pickRandom(colors),
+        alpha: 1
+      }));
+
+      function renderFrame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+
+        for (const p of particles) {
+          if (p.alpha <= 0) continue;
+          active = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.3;
+          p.alpha -= 0.015;
+
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+
+        if (active) {
+          requestAnimationFrame(renderFrame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      renderFrame();
+    }
+
+    function restartRound() {
+      startQuiz();
+    }
+
+    function nextLevel() {
+      if (state.currentLevel < 4) {
+        selectLevel(state.currentLevel + 1);
+        startQuiz();
+      }
+    }
+
+    function startOverFromBeginning() {
+      setVisible(byId("appHeader"), true);
+      setVisible(byId("results-section"), false);
+      setVisible(byId("step1-section"), true);
+      selectLevel(1);
+    }
+
+    // =========================================================================
+    // PERSISTENCE & GOOGLE FORM SUBMISSION
+    // =========================================================================
+
+    function saveScoreToStorage(percent) {
+      const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || "[]");
+      logs.push({
+        timestamp: new Date().toLocaleString(),
+        email: byId("studentEmail").value,
+        instrument: byId("instrumentSelect").value,
+        level: state.currentLevel,
+        score: percent
+      });
+      localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logs));
+    }
+
+    function autoPostToGoogleForm(percent) {
+      const params = new URLSearchParams({
+        [DEFAULT_FORM_CONFIG.entryName]: byId("studentEmail").value,
+        [DEFAULT_FORM_CONFIG.entryInst]: byId("instrumentSelect").value,
+        [DEFAULT_FORM_CONFIG.entryLevel]: `Level ${state.currentLevel}`,
+        [DEFAULT_FORM_CONFIG.entryScore]: `${percent}%`
+      });
+
+      fetch(DEFAULT_FORM_CONFIG.formUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: params.toString()
+      }).catch(err => console.error("Form submission error:", err));
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+
+    window.addEventListener("DOMContentLoaded", () => {
+      byId("studentEmail").addEventListener("input", checkSetupReady);
+      byId("appendDomainBtn").addEventListener("click", appendDomain);
+      byId("instrumentSelect").addEventListener("change", checkSetupReady);
+      byId("startBtn").addEventListener("click", startQuiz);
+      byId("skipReviewBtn").addEventListener("click", skipReviewToResults);
+      byId("restartBtn").addEventListener("click", restartRound);
+      byId("nextLevelBtn").addEventListener("click", nextLevel);
+      byId("startOverBtn").addEventListener("click", startOverFromBeginning);
+
+      document.querySelectorAll("[data-level]").forEach(btn => {
+        btn.addEventListener("click", () => selectLevel(Number(btn.dataset.level)));
+      });
+
+      const savedEmail = localStorage.getItem(STORAGE_KEYS.email);
+      const savedInst = localStorage.getItem(STORAGE_KEYS.instrument);
+      if (savedEmail) byId("studentEmail").value = savedEmail;
+      if (savedInst) byId("instrumentSelect").value = savedInst;
+
+      checkSetupReady();
+    });
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Band Note Identification Challenge</title>
   
   <!-- LOCAL OFFLINE VEXFLOW LIBRARY LINK -->
   <!-- If using Option B, paste the full vexflow.js code between <script> and </script> below -->
